@@ -1,78 +1,306 @@
 (() => {
   const $ = (s) => document.querySelector(s);
-  const toast = (message) => {
-    const el = $("#toast"); el.textContent = message; el.classList.add("show");
-    clearTimeout(window.toastTimer); window.toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
-  };
 
-  // GitHub Pages is static hosting. Set an API URL only after deploying
-  // a secure backend that implements the documented endpoints.
-  let apiBase = localStorage.getItem("shadow_api_base") || "";
+  const DEFAULT_API =
+    "https://influence-engines-learned-touched.trycloudflare.com";
+
+  let apiBase = localStorage.getItem("shadow_api_base") || DEFAULT_API;
+
   const dialog = $("#apiDialog");
-  const updateConnection = () => {
-    $("#connectionLabel").textContent = apiBase ? "API URL saved" : "API offline";
-    $(".status-dot").style.background = apiBase ? "#ffb34f" : "#ffb34f";
-    $("#apiUrl").value = apiBase;
+
+  const toast = (message) => {
+    const el = $("#toast");
+    el.textContent = message;
+    el.classList.add("show");
+
+    clearTimeout(window.toastTimer);
+
+    window.toastTimer = setTimeout(() => {
+      el.classList.remove("show");
+    }, 3200);
   };
-  updateConnection();
 
-  $("#connectBtn").addEventListener("click", () => dialog.showModal());
-  $("#mobileMenu").addEventListener("click", () => $("#nav").classList.toggle("open"));
-  $("#saveApi").addEventListener("click", (event) => {
-    event.preventDefault();
-    const value = $("#apiUrl").value.trim().replace(/\/+$/, "");
-    if (value && !/^https:\/\//i.test(value)) { toast("Use an HTTPS API address."); return; }
-    apiBase = value; localStorage.setItem("shadow_api_base", apiBase); updateConnection(); dialog.close();
-    toast(apiBase ? "API address saved. Backend connection still needs to be implemented." : "API address cleared.");
-  });
+  function updateConnection(online = false) {
+    $("#connectionLabel").textContent =
+      online ? "API ONLINE" : "API OFFLINE";
 
-  async function api(path, method = "GET", body = undefined) {
-    if (!apiBase) throw new Error("The bot API has not been deployed yet.");
-    const response = await fetch(apiBase + path, {
-      method, headers: {"Content-Type":"application/json"},
-      body: body ? JSON.stringify(body) : undefined
-    });
+    $(".status-dot").style.background =
+      online ? "#39ff91" : "#ffb34f";
+
+    $("#apiUrl").value = apiBase;
+  }
+
+  async function api(path) {
+    if (!apiBase) {
+      throw new Error("API address not configured.");
+    }
+
+    const response = await fetch(apiBase + path);
+
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || `API error (${response.status})`);
+
+    if (!response.ok) {
+      throw new Error(data.error || `API Error ${response.status}`);
+    }
+
     return data;
   }
 
-  document.querySelectorAll("[data-action]").forEach(button => {
-    button.addEventListener("click", async () => {
-      const action = button.dataset.action;
-      try {
-        if (action === "battle") {
-          const target = $("#battleTarget").value.trim().replace(/^@/, "");
-          if (!target) { toast("Enter an opponent username."); return; }
-          await api("/api/battles/challenge", "POST", {username: target});
-        } else if (action === "buy") {
-          await api("/api/shop/buy", "POST", {item_id: button.dataset.item});
-        } else if (action === "daily") {
-          await api("/api/economy/daily", "POST", {});
-        } else {
-          await api("/api/guilds", "GET");
-        }
-        toast("Request completed.");
-      } catch (error) {
-        toast(error.message);
+  // API CONNECTION
+
+  async function checkConnection() {
+    try {
+      const data = await api("/api/health");
+
+      if (data.status !== "online") {
+        throw new Error("API is not online.");
       }
+
+      updateConnection(true);
+
+      $("#apiNotice").innerHTML =
+        "<b>✓ SYSTEM ONLINE</b>" +
+        "<span>SHADOW SYSTEM API connected successfully. Live public data is available.</span>";
+
+      return true;
+
+    } catch (error) {
+      updateConnection(false);
+
+      $("#apiNotice").innerHTML =
+        "<b>⚠ API OFFLINE</b>" +
+        "<span>Unable to reach the SHADOW SYSTEM backend. Check your phone and tunnel.</span>";
+
+      console.error(error);
+
+      return false;
+    }
+  }
+
+  // HUNTER PROFILE
+
+  async function searchHunter() {
+    const username = $("#profileUsername").value
+      .trim()
+      .replace(/^@/, "");
+
+    if (!username) {
+      toast("Enter a hunter username.");
+      return;
+    }
+
+    try {
+      const data = await api(
+        "/api/hunter/" + encodeURIComponent(username)
+      );
+
+      const hunter = data.hunter;
+
+      $("#auraValue").textContent =
+        Number(hunter.aura).toLocaleString();
+
+      $("#rankValue").textContent = hunter.rank;
+
+      $("#profileMessage").textContent =
+        "Hunter: " + hunter.username +
+        " | Roasts Given: " + hunter.roasts_given +
+        " | Roasts Received: " + hunter.roasts_received;
+
+      $("#battleStats").textContent =
+        "Loading battle statistics...";
+
+      $("#coinsValue").textContent = "Unavailable";
+
+      await loadBattleStats(hunter.username);
+
+      toast("Hunter profile loaded.");
+
+    } catch (error) {
+      $("#profileMessage").textContent = error.message;
+      toast(error.message);
+    }
+  }
+
+  // BATTLE STATISTICS
+
+  async function loadBattleStats(username) {
+    try {
+      const data = await api(
+        "/api/battles/stats/" + encodeURIComponent(username)
+      );
+
+      const stats = data.stats;
+
+      $("#battlesValue").textContent =
+        Number(stats.total).toLocaleString();
+
+      $("#battleStats").textContent =
+        `Wins: ${stats.wins} | Losses: ${stats.losses} | Draws: ${stats.draws}`;
+
+    } catch (error) {
+      $("#battleStats").textContent =
+        "Battle statistics unavailable.";
+    }
+  }
+
+  // HUNTER LEADERBOARD
+
+  async function loadLeaderboard() {
+    const container = $("#leaderboardList");
+
+    try {
+      const data = await api("/api/leaderboard");
+
+      container.innerHTML = "";
+
+      data.hunters.forEach((hunter) => {
+        const item = document.createElement("div");
+
+        item.className = "leader-item";
+
+        item.innerHTML = `
+          <span class="leader-rank">#${hunter.position}</span>
+          <span class="leader-name"></span>
+          <span class="leader-aura"></span>
+        `;
+
+        item.querySelector(".leader-name").textContent =
+          hunter.username;
+
+        item.querySelector(".leader-aura").textContent =
+          Number(hunter.aura).toLocaleString() + " Aura";
+
+        container.appendChild(item);
+      });
+
+    } catch (error) {
+      container.textContent = "Leaderboard unavailable.";
+      console.error(error);
+    }
+  }
+
+  // GUILD LEADERBOARD
+
+  async function loadGuilds() {
+    const container = $("#guildLeaderboard");
+
+    try {
+      const data = await api("/api/guilds/leaderboard");
+
+      container.innerHTML = "";
+
+      if (!data.guilds.length) {
+        container.textContent = "No guilds found.";
+        return;
+      }
+
+      data.guilds.forEach((guild) => {
+        const item = document.createElement("div");
+
+        item.className = "leader-item";
+
+        item.innerHTML = `
+          <span class="leader-rank">#${guild.position}</span>
+          <span class="leader-name"></span>
+          <span class="leader-aura"></span>
+        `;
+
+        item.querySelector(".leader-name").textContent =
+          guild.name;
+
+        item.querySelector(".leader-aura").textContent =
+          Number(guild.total_aura).toLocaleString() + " Aura";
+
+        container.appendChild(item);
+      });
+
+    } catch (error) {
+      container.textContent = "Guild rankings unavailable.";
+      console.error(error);
+    }
+  }
+
+  // API SETTINGS
+
+  $("#connectBtn").addEventListener("click", () => {
+    dialog.showModal();
+  });
+
+  $("#saveApi").addEventListener("click", async (event) => {
+    event.preventDefault();
+
+    const value = $("#apiUrl").value.trim().replace(/\/+$/, "");
+
+    if (!/^https:\/\//i.test(value)) {
+      toast("Enter a valid HTTPS API address.");
+      return;
+    }
+
+    apiBase = value;
+
+    localStorage.setItem("shadow_api_base", apiBase);
+
+    dialog.close();
+
+    const online = await checkConnection();
+
+    if (online) {
+      await refreshDashboard();
+      toast("SHADOW SYSTEM connected.");
+    } else {
+      toast("Connection failed. Check your API.");
+    }
+  });
+
+  // MOBILE MENU
+
+  $("#mobileMenu").addEventListener("click", () => {
+    $("#nav").classList.toggle("open");
+  });
+
+  // PROFILE SEARCH
+
+  $("#searchHunter").addEventListener("click", searchHunter);
+
+  $("#profileUsername").addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      searchHunter();
+    }
+  });
+
+  // LOCK UNSUPPORTED ACTIONS
+
+  document.querySelectorAll("[data-action]").forEach((button) => {
+    button.addEventListener("click", () => {
+      toast(
+        "This feature requires secure website authentication. Use the Instagram bot for now."
+      );
     });
   });
 
-  // Optional read-only dashboard refresh once the API implements this route.
-  async function loadDashboard() {
-    if (!apiBase) return;
-    try {
-      const data = await api("/api/me");
-      if (data.aura !== undefined) $("#auraValue").textContent = Number(data.aura).toLocaleString();
-      if (data.shadow_coins !== undefined) $("#coinsValue").textContent = Number(data.shadow_coins).toLocaleString() + " SC";
-      if (data.rank) $("#rankValue").textContent = data.rank;
-      if (data.battles !== undefined) $("#battlesValue").textContent = data.battles;
-      if (data.username) toast(`Hunter data loaded: ${data.username}`);
-    } catch (error) {
-      // Keep the public interface usable while the backend is offline.
-      console.info("SHADOW API:", error.message);
-    }
+  // REFRESH DATA
+
+  async function refreshDashboard() {
+    const online = await checkConnection();
+
+    if (!online) return;
+
+    await Promise.all([
+      loadLeaderboard(),
+      loadGuilds()
+    ]);
   }
-  loadDashboard();
+
+  // START SYSTEM
+
+  updateConnection(false);
+
+  refreshDashboard();
+
+  // Refresh public rankings periodically.
+
+  setInterval(() => {
+    refreshDashboard();
+  }, 60000);
+
 })();
