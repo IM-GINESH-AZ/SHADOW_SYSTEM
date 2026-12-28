@@ -1,105 +1,457 @@
 <!doctype html>
+
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080711">
+  <meta name="description" content="SHADOW SYSTEM Hunter Portal — Check hunter profiles, Aura, battle statistics and guild rankings.">
   <title>SHADOW SYSTEM — Hunter Portal</title>
   <link rel="stylesheet" href="assets/style.css">
-</head>
-<body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="brand" href="#"><span class="brand-mark">影</span><span>SHADOW<span class="accent"> SYSTEM</span><small>HUNTER PORTAL</small></span></a>
-    <button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu">☰</button>
-    <nav id="nav">
-      <a class="active" href="#dashboard">Dashboard</a><a href="#battles">Battles</a>
-      <a href="#leaderboard">Leaderboard</a><a href="#shop">Shop</a>
-      <a href="#guilds">Guilds</a><a href="#help">Help</a>
-    </nav>
-    <div class="top-actions"><span class="status-dot"></span><span id="connectionLabel">API offline</span><button class="outline-btn" id="connectBtn">Connect API</button></div>
-  </header>
+</head><body>  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>  <!-- TOP NAVIGATION -->  <header class="topbar"><a class="brand" href="#dashboard">
+  <span class="brand-mark">影</span>
+  <span>
+    SHADOW<span class="accent"> SYSTEM</span>
+    <small>HUNTER PORTAL</small>
+  </span>
+</a>
 
-  
-  <main class="layout">
-    <aside class="sidebar">
-      <div class="side-label">HUNTER MENU</div>
-      <a class="side-link selected" href="#dashboard">⌂ <span>Overview</span></a>
-      <a class="side-link" href="#profile">♙ <span>My Hunter</span></a>
-      <a class="side-link" href="#battles">⚔ <span>Battle Arena</span></a>
-      <a class="side-link" href="#leaderboard">♛ <span>Rankings</span></a>
-      <a class="side-link" href="#shop">▣ <span>Shadow Shop</span></a>
-      <a class="side-link" href="#bank">◈ <span>Shadow Bank</span></a>
-      <a class="side-link" href="#guilds">♜ <span>Guild Hall</span></a>
-      <a class="side-link" href="#help">ⓘ <span>Help Center</span></a>
-      <div class="sidebar-bottom"><div class="monarch-eye">◉</div><p>THE SHADOW MONARCH<br><b>IS WATCHING.</b></p></div>
-    </aside>
+<button class="mobile-menu" id="mobileMenu" aria-label="Toggle menu">☰</button>
 
-    <section class="content">
-      <section id="dashboard" class="hero">
-        <div><div class="eyebrow">SYSTEM NOTIFICATION <span>● LIVE INTERFACE</span></div>
-          <h1>ARISE, <span>HUNTER.</span></h1>
-          <p class="muted">Your hunter journey starts here. View your status, manage your inventory and enter the arena.</p>
-          <div class="hero-buttons"><a class="primary-btn" href="#profile">OPEN HUNTER PROFILE ↗</a><a class="text-btn" href="#help">HOW TO PLAY</a></div>
+<nav id="nav">
+  <a class="active" href="#dashboard">Dashboard</a>
+  <a href="#battles">Battles</a>
+  <a href="#leaderboard">Leaderboard</a>
+  <a href="#shop">Shop</a>
+  <a href="#guilds">Guilds</a>
+  <a href="#help">Help</a>
+</nav>
+
+<div class="top-actions">
+  <span class="status-dot"></span>
+  <span id="connectionLabel">API OFFLINE</span>
+  <button class="outline-btn" id="connectBtn">Connect API</button>
+</div>
+
+  </header>  <!-- MAIN LAYOUT -->  <main class="layout"><!-- SIDEBAR -->
+<aside class="sidebar">
+
+  <div class="side-label">HUNTER MENU</div>
+
+  <a class="side-link selected" href="#dashboard">⌂ <span>Overview</span></a>
+  <a class="side-link" href="#profile">♙ <span>My Hunter</span></a>
+  <a class="side-link" href="#battles">⚔ <span>Battle Arena</span></a>
+  <a class="side-link" href="#leaderboard">♛ <span>Rankings</span></a>
+  <a class="side-link" href="#shop">▣ <span>Shadow Shop</span></a>
+  <a class="side-link" href="#bank">◈ <span>Shadow Bank</span></a>
+  <a class="side-link" href="#guilds">♜ <span>Guild Hall</span></a>
+  <a class="side-link" href="#help">ⓘ <span>Help Center</span></a>
+
+  <div class="sidebar-bottom">
+    <div class="monarch-eye">◉</div>
+    <p>THE SHADOW MONARCH<br><b>IS WATCHING.</b></p>
+  </div>
+
+</aside>
+
+<!-- CONTENT -->
+<section class="content">
+
+  <!-- DASHBOARD HERO -->
+  <section id="dashboard" class="hero">
+
+    <div>
+
+      <div class="eyebrow">
+        SYSTEM NOTIFICATION
+        <span>● LIVE INTERFACE</span>
+      </div>
+
+      <h1>ARISE, <span>HUNTER.</span></h1>
+
+      <p class="muted">
+        Welcome to the Shadow System. Check hunter statistics,
+        explore rankings and follow your journey to become stronger.
+      </p>
+
+      <div class="hero-buttons">
+        <a class="primary-btn" href="#profile">OPEN HUNTER PROFILE ↗</a>
+        <a class="text-btn" href="#help">HOW TO PLAY</a>
+      </div>
+
+    </div>
+
+    <div class="hero-seal">
+      <div class="seal-ring">影</div>
+      <span>SHADOW MONARCH</span>
+    </div>
+
+  </section>
+
+  <!-- API STATUS -->
+  <div class="notice" id="apiNotice">
+    <b>⚠ API OFFLINE</b>
+    <span>
+      Connecting to the SHADOW SYSTEM backend...
+    </span>
+  </div>
+
+  <!-- HUNTER PROFILE -->
+  <section id="profile" class="section">
+
+    <div class="section-heading">
+
+      <div>
+        <div class="eyebrow">PLAYER STATUS</div>
+        <h2>Hunter Overview</h2>
+      </div>
+
+      <span class="tag">LIVE DATA</span>
+
+    </div>
+
+    <!-- HUNTER SEARCH -->
+    <div class="hunter-search">
+
+      <input
+        type="text"
+        id="profileUsername"
+        placeholder="Enter hunter username"
+        maxlength="30"
+        autocomplete="off"
+      >
+
+      <button class="primary-btn" id="searchHunter">
+        SEARCH HUNTER
+      </button>
+
+    </div>
+
+    <p id="profileMessage" class="small muted">
+      Search for a registered hunter.
+    </p>
+
+    <p id="battleStats" class="small muted">
+      Battle statistics will appear here.
+    </p>
+
+    <!-- HUNTER STATISTICS -->
+    <div class="stats-grid">
+
+      <article class="stat-card">
+
+        <div class="stat-icon">✧</div>
+
+        <span class="stat-label">TOTAL AURA</span>
+
+        <strong id="auraValue">0</strong>
+
+        <small>Hunter energy</small>
+
+      </article>
+
+      <article class="stat-card">
+
+        <div class="stat-icon">◈</div>
+
+        <span class="stat-label">SHADOW COINS</span>
+
+        <strong id="coinsValue">Unavailable</strong>
+
+        <small>Available balance</small>
+
+      </article>
+
+      <article class="stat-card">
+
+        <div class="stat-icon">♛</div>
+
+        <span class="stat-label">HUNTER RANK</span>
+
+        <strong id="rankValue">E-RANK</strong>
+
+        <small>Current classification</small>
+
+      </article>
+
+      <article class="stat-card">
+
+        <div class="stat-icon">⚔</div>
+
+        <span class="stat-label">BATTLES</span>
+
+        <strong id="battlesValue">0</strong>
+
+        <small>Completed battles</small>
+
+      </article>
+
+    </div>
+
+  </section>
+
+  <!-- BATTLE ARENA AND LEADERBOARD -->
+  <section id="battles" class="section two-col">
+
+    <!-- BATTLE ARENA -->
+    <article class="panel">
+
+      <div class="section-heading">
+
+        <div>
+          <div class="eyebrow">COMBAT SYSTEM</div>
+          <h2>Battle Arena</h2>
         </div>
-        <div class="hero-seal"><div class="seal-ring">影</div><span>SHADOW MONARCH</span></div>
-      </section>
 
-      <div class="notice" id="apiNotice"><b>⚠ API NOT CONNECTED</b><span>This is the public website interface. Live player data and actions will activate after the secure bot API is deployed.</span></div>
+        <span class="panel-icon">⚔</span>
 
-      <section id="profile" class="section">
-        <div class="hunter-search">
-           <input id="profileUsername" placeholder="Enter hunter username">
-           <button class="primary-btn" id="searchHunter">SEARCH HUNTER</button>
+      </div>
+
+      <p class="muted">
+        Challenge another registered hunter and fight for Aura.
+      </p>
+
+      <label for="battleTarget">Opponent username</label>
+
+      <input
+        id="battleTarget"
+        placeholder="@hunter_username"
+        autocomplete="off"
+      >
+
+      <button class="primary-btn full" data-action="battle">
+        SEND CHALLENGE
+      </button>
+
+      <p class="small muted">
+        Winner: +25 Aura · Loser: −25 Aura · Draw: +10 Aura each.
+      </p>
+
+    </article>
+
+    <!-- LEADERBOARD -->
+    <article id="leaderboard" class="panel">
+
+      <div class="section-heading">
+
+        <div>
+          <div class="eyebrow">TOP HUNTERS</div>
+          <h2>Leaderboard</h2>
         </div>
-        
-<p id="profileMessage" class="small muted">Search for a registered hunter.</p>
-<p id="battleStats" class="small muted">Battle statistics will appear here.</p>
-        <div class="section-heading"><div><div class="eyebrow">PLAYER STATUS</div><h2>Hunter Overview</h2></div><span class="tag">DEMO PREVIEW</span></div>
-        <div class="stats-grid">
-          <article class="stat-card"><div class="stat-icon">✧</div><span class="stat-label">TOTAL AURA</span><strong id="auraValue">0</strong><small>Hunter energy</small></article>
-          <article class="stat-card"><div class="stat-icon">◈</div><span class="stat-label">SHADOW COINS</span><strong id="coinsValue">0 SC</strong><small>Available balance</small></article>
-          <article class="stat-card"><div class="stat-icon">♛</div><span class="stat-label">HUNTER RANK</span><strong id="rankValue">E-RANK</strong><small>Current classification</small></article>
-          <article class="stat-card"><div class="stat-icon">⚔</div><span class="stat-label">BATTLES</span><strong id="battlesValue">0</strong><small>Completed battles</small></article>
+
+        <span class="panel-icon">♛</span>
+
+      </div>
+
+      <div id="leaderboardList" class="leader-list">
+
+        <div class="empty-state">
+          Loading hunter rankings...
         </div>
-      </section>
 
-      <section id="battles" class="section two-col">
-        <article class="panel"><div class="section-heading"><div><div class="eyebrow">COMBAT SYSTEM</div><h2>Battle Arena</h2></div><span class="panel-icon">⚔</span></div>
-          <p class="muted">Challenge another registered hunter and fight for Aura.</p>
-          <label for="battleTarget">Opponent username</label><input id="battleTarget" placeholder="@hunter_username">
-          <button class="primary-btn full" data-action="battle">SEND CHALLENGE</button><p class="small muted">Battle rewards: winner +25 Aura, loser −25 Aura. Draw: +10 Aura each.</p>
-        </article>
-        <article id="leaderboard" class="panel"><div class="section-heading"><div><div class="eyebrow">TOP HUNTERS</div><h2>Leaderboard</h2></div><span class="panel-icon">♛</span></div>
-          <div id="leaderboardList" class="leader-list"><div class="empty-state">Connect the API to load live hunter rankings.</div>
-          <div id="guildLeaderboard" class="leader-list"><div class="empty-state">Loading guild rankings...</div></div>
-        </article>
-      </section>
+      </div>
 
-      <section id="shop" class="section">
-        <div class="section-heading"><div><div class="eyebrow">EXCHANGE</div><h2>Shadow Shop</h2></div><span class="tag">ITEM CATALOGUE</span></div>
-        <div class="shop-grid">
-          <article class="shop-card"><span class="item-art">✧</span><h3>Aura Potion</h3><p>+100 Aura</p><b>100 SC</b><button data-action="buy" data-item="aura_potion">BUY ITEM</button></article>
-          <article class="shop-card"><span class="item-art">◆</span><h3>Demon King's Fragment</h3><p>+500 Aura</p><b>400 SC</b><button data-action="buy" data-item="demon_fragment">BUY ITEM</button></article>
-          <article class="shop-card"><span class="item-art">♛</span><h3>Monarch's Crown</h3><p>Rare collectible</p><b>1000 SC</b><button data-action="buy" data-item="monarch_crown">BUY ITEM</button></article>
-          <article class="shop-card"><span class="item-art">▣</span><h3>Shadow Armor</h3><p>Shadow Monarch collectible</p><b>500 SC</b><button data-action="buy" data-item="shadow_armor">BUY ITEM</button></article>
-          <article class="shop-card"><span class="item-art">牙</span><h3>Kasaka's Venom Fang</h3><p>Rare collectible</p><b>750 SC</b><button data-action="buy" data-item="kasaka_fang">BUY ITEM</button></article>
+    </article>
+
+  </section>
+
+  <!-- SHADOW SHOP -->
+  <section id="shop" class="section">
+
+    <div class="section-heading">
+
+      <div>
+        <div class="eyebrow">EXCHANGE</div>
+        <h2>Shadow Shop</h2>
+      </div>
+
+      <span class="tag">ITEM CATALOGUE</span>
+
+    </div>
+
+    <div class="shop-grid">
+
+      <article class="shop-card">
+        <span class="item-art">✧</span>
+        <h3>Aura Potion</h3>
+        <p>+100 Aura</p>
+        <b>100 SC</b>
+        <button data-action="buy" data-item="aura_potion">BUY ITEM</button>
+      </article>
+
+      <article class="shop-card">
+        <span class="item-art">◆</span>
+        <h3>Demon King's Fragment</h3>
+        <p>+500 Aura</p>
+        <b>400 SC</b>
+        <button data-action="buy" data-item="demon_fragment">BUY ITEM</button>
+      </article>
+
+      <article class="shop-card">
+        <span class="item-art">♛</span>
+        <h3>Monarch's Crown</h3>
+        <p>Rare collectible</p>
+        <b>1000 SC</b>
+        <button data-action="buy" data-item="monarch_crown">BUY ITEM</button>
+      </article>
+
+      <article class="shop-card">
+        <span class="item-art">▣</span>
+        <h3>Shadow Armor</h3>
+        <p>Shadow Monarch collectible</p>
+        <b>500 SC</b>
+        <button data-action="buy" data-item="shadow_armor">BUY ITEM</button>
+      </article>
+
+      <article class="shop-card">
+        <span class="item-art">牙</span>
+        <h3>Kasaka's Venom Fang</h3>
+        <p>Rare collectible</p>
+        <b>750 SC</b>
+        <button data-action="buy" data-item="kasaka_fang">BUY ITEM</button>
+      </article>
+
+    </div>
+
+  </section>
+
+  <!-- BANK AND GUILD -->
+  <section id="bank" class="section two-col">
+
+    <!-- SHADOW BANK -->
+    <article class="panel">
+
+      <div class="eyebrow">SHADOW ECONOMY</div>
+
+      <h2>Shadow Bank</h2>
+
+      <p class="muted">
+        Manage your Shadow Coins and collect your daily reward.
+      </p>
+
+      <button class="secondary-btn" data-action="daily">
+        CLAIM DAILY REWARD (+100 SC)
+      </button>
+
+    </article>
+
+    <!-- GUILD HALL -->
+    <article id="guilds" class="panel">
+
+      <div class="eyebrow">SQUAD SYSTEM</div>
+
+      <h2>Guild Hall</h2>
+
+      <p class="muted">
+        Explore guild rankings and discover the strongest guilds.
+      </p>
+
+      <div id="guildLeaderboard" class="leader-list">
+
+        <div class="empty-state">
+          Loading guild rankings...
         </div>
-      </section>
 
-      <section id="bank" class="section two-col">
-        <article class="panel"><div class="eyebrow">SHADOW ECONOMY</div><h2>Shadow Bank</h2><p class="muted">Manage your Shadow Coins.</p><button class="secondary-btn" data-action="daily">CLAIM DAILY REWARD (+100 SC)</button></article>
-        <article id="guilds" class="panel"><div class="eyebrow">SQUAD SYSTEM</div><h2>Guild Hall</h2><p class="muted">Build a guild, recruit hunters and compete in guild wars.</p><button class="secondary-btn" data-action="guild">OPEN GUILD FEATURES</button></article>
-      </section>
+      </div>
 
-      <section id="help" class="section panel help-panel"><div class="eyebrow">SYSTEM GUIDE</div><h2>Help Center</h2>
-        <div class="help-grid"><div><b>PLAYER</b><p>/aura · /profile · /rank · /leaderboard</p></div><div><b>BATTLE</b><p>/battle · /accept · /ignore · /draw · /retract</p></div><div><b>ECONOMY</b><p>/daily · /balance · /transfer</p></div><div><b>SHOP</b><p>/shop · /buy · /inventory · /use</p></div><div><b>GUILDS</b><p>/guild · /guildwar</p></div><div><b>MORE</b><p>/history · /stats · /achievements · /help</p></div></div>
-      </section>
-      <footer>SHADOW SYSTEM <span>·</span> THE SHADOW MONARCH IS WATCHING. 👁️<small>Community fan project. Not affiliated with Solo Leveling or Instagram.</small></footer>
-    </section>
-  </main>
-  <div id="toast" class="toast" role="status"></div>
-  <dialog id="apiDialog"><form method="dialog" class="dialog-card"><button class="close" aria-label="Close">×</button><div class="eyebrow">SECURE CONNECTION</div><h2>Connect SHADOW API</h2><p class="muted">Enter your backend API base URL when it is deployed. Do not enter Instagram passwords, session files or private tokens here.</p><label for="apiUrl">API base URL</label><input id="apiUrl" type="url" placeholder="https://your-api.example.com"><div class="dialog-actions"><button class="secondary-btn" value="cancel">CANCEL</button><button class="primary-btn" id="saveApi" value="default">SAVE URL</button></div></form></dialog>
-  <script src="assets/app.js"></script>
-</body>
+    </article>
+
+  </section>
+
+  <!-- HELP CENTER -->
+  <section id="help" class="section panel help-panel">
+
+    <div class="eyebrow">SYSTEM GUIDE</div>
+
+    <h2>Help Center</h2>
+
+    <div class="help-grid">
+
+      <div>
+        <b>PLAYER</b>
+        <p>/aura · /profile · /rank · /leaderboard</p>
+      </div>
+
+      <div>
+        <b>BATTLE</b>
+        <p>/battle · /accept · /ignore · /draw · /retract</p>
+      </div>
+
+      <div>
+        <b>ECONOMY</b>
+        <p>/daily · /balance · /transfer</p>
+      </div>
+
+      <div>
+        <b>SHOP</b>
+        <p>/shop · /buy · /inventory · /use</p>
+      </div>
+
+      <div>
+        <b>GUILDS</b>
+        <p>/guild · /guildwar</p>
+      </div>
+
+      <div>
+        <b>MORE</b>
+        <p>/history · /stats · /achievements · /help</p>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+
+    SHADOW SYSTEM
+    <span>·</span>
+    THE SHADOW MONARCH IS WATCHING. 👁️
+
+    <small>
+      Community fan project. Not affiliated with Solo Leveling or Instagram.
+    </small>
+
+  </footer>
+
+</section>
+
+  </main>  <!-- TOAST NOTIFICATION -->  <div id="toast" class="toast" role="status" aria-live="polite"></div>  <!-- API CONNECTION DIALOG -->  <dialog id="apiDialog"><form method="dialog" class="dialog-card">
+
+  <button class="close" aria-label="Close">×</button>
+
+  <div class="eyebrow">SECURE CONNECTION</div>
+
+  <h2>Connect SHADOW API</h2>
+
+  <p class="muted">
+    Enter your backend API base URL.
+    Never enter Instagram passwords, session files or private tokens here.
+  </p>
+
+  <label for="apiUrl">API base URL</label>
+
+  <input
+    id="apiUrl"
+    type="url"
+    placeholder="https://your-api.example.com"
+    required
+  >
+
+  <div class="dialog-actions">
+
+    <button class="secondary-btn" value="cancel">
+      CANCEL
+    </button>
+
+    <button class="primary-btn" id="saveApi" value="default">
+      SAVE URL
+    </button>
+
+  </div>
+
+</form>
+
+  </dialog>  <!-- JAVASCRIPT -->  <script src="assets/app.js"></script></body>
 </html>
